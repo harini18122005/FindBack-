@@ -95,12 +95,7 @@ Report Lost/Found → Browse Listings → Find Potential Match → Submit Claim 
 
 ---
 
-## Project Status
 
-**Current Stage:** Initial documentation and project setup.  
-Application development is yet to begin.
-
----
 
 ## Future Enhancements
 
@@ -110,9 +105,3 @@ Application development is yet to begin.
 
 ---
 
-## Hackathon Details
-
-- **Event:** SolveX Hackathon 2026 – Kalvium BuildReal
-- **Participation:** Individual / Solo
-- **Team Name:** ReclaimX
-- **Repository:** [https://github.com/harini18122005/FindBack-.git](https://github.com/harini18122005/FindBack-.git)
