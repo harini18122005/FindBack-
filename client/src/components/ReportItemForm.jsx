@@ -87,12 +87,20 @@ export default function ReportItemForm({ type }) {
             Your report is now saved and visible in campus listings (private verification details
             remain hidden).
           </p>
-          <Link
-            to="/browse"
-            className="mt-2 inline-block font-semibold text-emerald-900 underline hover:text-emerald-700"
-          >
-            View all campus listings &rarr;
-          </Link>
+          <div className="mt-2 flex flex-wrap gap-4">
+            <Link
+              to={`/items/${createdItem._id}`}
+              className="inline-block font-semibold text-emerald-900 underline hover:text-emerald-700"
+            >
+              Check potential matches &rarr;
+            </Link>
+            <Link
+              to="/browse"
+              className="inline-block font-semibold text-emerald-900 underline hover:text-emerald-700"
+            >
+              View all campus listings &rarr;
+            </Link>
+          </div>
         </div>
       ) : null}
 

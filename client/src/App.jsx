@@ -3,6 +3,7 @@ import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
 import BrowsePage from './pages/BrowsePage.jsx';
 import HomePage from './pages/HomePage.jsx';
+import ItemDetailPage from './pages/ItemDetailPage.jsx';
 import ReportPage from './pages/ReportPage.jsx';
 
 export default function App() {
@@ -13,6 +14,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/browse" element={<BrowsePage />} />
+          <Route path="/items/:id" element={<ItemDetailPage />} />
           <Route path="/report-lost" element={<ReportPage type="lost" />} />
           <Route path="/report-found" element={<ReportPage type="found" />} />
         </Routes>

@@ -13,11 +13,23 @@ export async function fetchHealth() {
   return handleResponse(res);
 }
 
-export async function fetchItems(type = '') {
-  const query = type ? `?type=${encodeURIComponent(type)}` : '';
+export async function fetchItems(filters = {}) {
+  const normalized = typeof filters === 'string' ? { type: filters } : filters;
+  const params = new URLSearchParams();
+  if (normalized.type) params.set('type', normalized.type);
+  if (normalized.category) params.set('category', normalized.category);
+  if (normalized.location?.trim()) params.set('location', normalized.location.trim());
+  if (normalized.search?.trim()) params.set('search', normalized.search.trim());
+
+  const query = params.toString() ? `?${params.toString()}` : '';
   const res = await fetch(`${API_URL}/items${query}`);
   const data = await handleResponse(res);
   return data.items || [];
+}
+
+export async function fetchItemById(id) {
+  const res = await fetch(`${API_URL}/items/${encodeURIComponent(id)}`);
+  return handleResponse(res);
 }
 
 export async function createItem(payload) {

@@ -1,6 +1,8 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import { getDatabaseStatus } from '../config/db.js';
 import Item, { ITEM_CATEGORIES, ITEM_TYPES } from '../models/Item.js';
+import { findPotentialMatches } from '../utils/matching.js';
 
 const router = Router();
 
@@ -12,6 +14,10 @@ function isValidHttpUrl(value) {
   } catch {
     return false;
   }
+}
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 router.use((_req, res, next) => {
@@ -26,11 +32,30 @@ router.use((_req, res, next) => {
 router.get('/', async (req, res) => {
   try {
     const filter = {};
-    if (req.query.type) {
-      if (!ITEM_TYPES.includes(req.query.type)) {
+    const { type, category, location, search, q } = req.query;
+
+    if (type) {
+      if (!ITEM_TYPES.includes(type)) {
         return res.status(400).json({ error: 'Invalid type filter. Expected lost or found.' });
       }
-      filter.type = req.query.type;
+      filter.type = type;
+    }
+
+    if (category) {
+      if (!ITEM_CATEGORIES.includes(category)) {
+        return res.status(400).json({ error: 'Invalid category filter.' });
+      }
+      filter.category = category;
+    }
+
+    if (location && String(location).trim()) {
+      filter.location = new RegExp(escapeRegex(String(location).trim()), 'i');
+    }
+
+    const keyword = String(search || q || '').trim();
+    if (keyword) {
+      const regex = new RegExp(escapeRegex(keyword), 'i');
+      filter.$or = [{ itemName: regex }, { description: regex }];
     }
 
     const items = await Item.find(filter)
@@ -39,8 +64,37 @@ router.get('/', async (req, res) => {
       .lean();
 
     return res.json({ items });
-  } catch (error) {
+  } catch {
     return res.status(500).json({ error: 'Failed to retrieve items.' });
+  }
+});
+
+router.get('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ error: 'Invalid item ID.' });
+    }
+
+    const item = await Item.findById(id).select('-privateDetails').lean();
+    if (!item) {
+      return res.status(404).json({ error: 'Item not found.' });
+    }
+
+    const oppositeType = item.type === 'lost' ? 'found' : 'lost';
+    const candidates = await Item.find({
+      type: oppositeType,
+      status: { $ne: 'returned' },
+    })
+      .select('-privateDetails')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const matches = findPotentialMatches(item, candidates);
+
+    return res.json({ item, matches });
+  } catch {
+    return res.status(500).json({ error: 'Failed to load item details.' });
   }
 });
 

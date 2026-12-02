@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 function formatDate(value) {
   if (!value) return 'Unknown date';
@@ -41,7 +42,11 @@ export default function ItemCard({ item }) {
             </span>
           </div>
 
-          <h3 className="mt-3 text-base font-semibold text-slate-900">{item.itemName}</h3>
+          <h3 className="mt-3 text-base font-semibold text-slate-900">
+            <Link to={`/items/${item._id}`} className="hover:text-indigo-600">
+              {item.itemName}
+            </Link>
+          </h3>
           <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-slate-600">
             {item.description}
           </p>
@@ -54,11 +59,21 @@ export default function ItemCard({ item }) {
           <span>{formatDate(item.date)}</span>
         </div>
         <p className="mt-1 truncate text-slate-500">Location: {item.location}</p>
-        {item.hasPrivateDetails ? (
-          <p className="mt-1.5 text-[11px] font-medium text-indigo-700">
-            Private verification details stored securely
-          </p>
-        ) : null}
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          {item.hasPrivateDetails ? (
+            <span className="text-[11px] font-medium text-indigo-700">
+              Private proof on file
+            </span>
+          ) : (
+            <span />
+          )}
+          <Link
+            to={`/items/${item._id}`}
+            className="font-semibold text-indigo-600 hover:text-indigo-700"
+          >
+            Details &amp; Matches &rarr;
+          </Link>
+        </div>
       </div>
     </article>
   );
