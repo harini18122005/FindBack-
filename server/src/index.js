@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import express from 'express';
 import { connectDB, getDatabaseStatus } from './config/db.js';
+import itemsRouter from './routes/items.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -26,6 +27,8 @@ app.get('/api/health', (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use('/api/items', itemsRouter);
 
 export async function startServer() {
   await connectDB();

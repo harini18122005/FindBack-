@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import ItemCard from '../components/ItemCard.jsx';
+import { fetchHealth, fetchItems } from '../services/api.js';
 
 const workflowSteps = [
   {
@@ -28,11 +28,14 @@ const workflowSteps = [
 
 export default function HomePage() {
   const [apiStatus, setApiStatus] = useState({ state: 'checking', database: 'unknown' });
+  const [recentItems, setRecentItems] = useState([]);
+  const [itemsLoading, setItemsLoading] = useState(true);
+  const [itemsError, setItemsError] = useState('');
 
   useEffect(() => {
     let active = true;
-    fetch(`${API_URL}/health`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('API error'))))
+
+    fetchHealth()
       .then((data) => {
         if (active) {
           setApiStatus({ state: 'online', database: data.database || 'unknown' });
@@ -43,6 +46,24 @@ export default function HomePage() {
           setApiStatus({ state: 'offline', database: 'unavailable' });
         }
       });
+
+    fetchItems()
+      .then((items) => {
+        if (active) {
+          setRecentItems(items.slice(0, 6));
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setItemsError(err.message || 'Unable to load recent listings.');
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setItemsLoading(false);
+        }
+      });
+
     return () => {
       active = false;
     };
@@ -85,6 +106,38 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
+      </section>
+
+      <section className="mt-10">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">Recent Campus Listings</h2>
+            <p className="text-sm text-slate-600">Latest lost and found reports from campus.</p>
+          </div>
+          <Link to="/browse" className="text-sm font-semibold text-indigo-600 hover:text-indigo-700">
+            View all &rarr;
+          </Link>
+        </div>
+
+        {itemsLoading ? (
+          <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+            Loading recent reports...
+          </div>
+        ) : itemsError ? (
+          <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+            {itemsError}
+          </div>
+        ) : recentItems.length === 0 ? (
+          <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+            No items reported yet. Submit a lost or found report to get started.
+          </div>
+        ) : (
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {recentItems.map((item) => (
+              <ItemCard key={item._id} item={item} />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="mt-10 grid gap-6 lg:grid-cols-3">

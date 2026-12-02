@@ -1,8 +1,9 @@
 import { Route, Routes } from 'react-router-dom';
 import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
+import BrowsePage from './pages/BrowsePage.jsx';
 import HomePage from './pages/HomePage.jsx';
-import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import ReportPage from './pages/ReportPage.jsx';
 
 export default function App() {
   return (
@@ -11,33 +12,9 @@ export default function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route
-            path="/browse"
-            element={
-              <PlaceholderPage
-                title="Browse Campus Listings"
-                description="Item search, category/location filters, and MongoDB-backed listings will be added in the next milestone."
-              />
-            }
-          />
-          <Route
-            path="/report-lost"
-            element={
-              <PlaceholderPage
-                title="Report a Lost Item"
-                description="The lost item reporting form and private verification fields will be implemented in the next milestone."
-              />
-            }
-          />
-          <Route
-            path="/report-found"
-            element={
-              <PlaceholderPage
-                title="Report a Found Item"
-                description="The found item reporting form will be implemented in the next milestone."
-              />
-            }
-          />
+          <Route path="/browse" element={<BrowsePage />} />
+          <Route path="/report-lost" element={<ReportPage type="lost" />} />
+          <Route path="/report-found" element={<ReportPage type="found" />} />
         </Routes>
       </main>
       <Footer />
