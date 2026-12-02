@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "node --test tests/api.test.js"
+    "test": "node --test tests/api.test.js",
+    "seed:demo": "node scripts/seedDemo.js",
+    "seed:demo:clean": "node scripts/seedDemo.js --clean"
   },
   "dependencies": {
     "cors": "^2.8.5",

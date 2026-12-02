@@ -19,10 +19,21 @@ export default function ReportItemForm({ type }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [createdResult, setCreatedResult] = useState(null);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleCopyCode = async (code) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    } catch {
+      setCopiedCode(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -71,13 +82,13 @@ export default function ReportItemForm({ type }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8"
+      className="rounded-2xl border border-[#E5E1D5] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(23,43,58,0.10)] sm:p-8"
       noValidate
     >
       {error ? (
         <div
           role="alert"
-          className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="mb-6 rounded-xl border border-[#F28B76]/60 bg-[#FDF0ED] px-4 py-3 text-sm font-medium text-[#9F3A28]"
         >
           {error}
         </div>
@@ -86,157 +97,183 @@ export default function ReportItemForm({ type }) {
       {createdResult?.item ? (
         <div
           role="status"
-          className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+          className="mb-6 rounded-2xl border border-[#159B8A]/35 bg-[#E8F7F5] p-5 text-sm text-[#172B3A]"
         >
-          <p className="font-semibold">
+          <p className="font-bold text-[#0F766E]">
             {isLost ? 'Lost' : 'Found'} item &ldquo;{createdResult.item.itemName}&rdquo; reported
             successfully.
           </p>
-          <p className="mt-1 text-emerald-800">
-            Your report is now saved and visible in campus listings (private verification details
-            remain hidden).
+          <p className="mt-1 text-xs leading-relaxed text-[#35505E]">
+            Your public listing is live in the campus feed while private identifying details stay
+            hidden.
           </p>
+
           {createdResult.reviewCode ? (
-            <p className="mt-2 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs text-emerald-950">
-              Finder Review Code:{' '}
-              <strong className="font-mono text-sm tracking-wider">
-                {createdResult.reviewCode}
-              </strong>{' '}
-              — keep this code to unlock private details and review submitted claims.
-            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#159B8A]/30 bg-white px-4 py-3 text-xs">
+              <div>
+                <span className="font-semibold text-[#4E606E]">Finder Review Code: </span>
+                <strong className="font-mono text-sm tracking-wider text-[#172B3A]">
+                  {createdResult.reviewCode}
+                </strong>
+                <p className="mt-0.5 text-[11px] text-[#627482]">
+                  Keep this code to unlock private details, review claims, and confirm handover.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopyCode(createdResult.reviewCode)}
+                className="rounded-lg border border-[#E5E1D5] bg-[#F8F7F2] px-3 py-1.5 font-semibold text-[#172B3A] transition-colors hover:bg-[#ECE9DF]"
+              >
+                {copiedCode ? 'Copied' : 'Copy Code'}
+              </button>
+            </div>
           ) : null}
-          <div className="mt-2 flex flex-wrap gap-4">
+
+          <div className="mt-4 flex flex-wrap gap-4 text-xs font-bold">
             <Link
               to={`/items/${createdResult.item._id}`}
-              className="inline-block font-semibold text-emerald-900 underline hover:text-emerald-700"
+              className="text-[#0F766E] underline hover:text-[#172B3A]"
             >
-              View item &amp; matches &rarr;
+              View item &amp; potential matches &rarr;
             </Link>
-            <Link
-              to="/browse"
-              className="inline-block font-semibold text-emerald-900 underline hover:text-emerald-700"
-            >
-              View all campus listings &rarr;
+            <Link to="/browse" className="text-[#172B3A] underline hover:text-[#159B8A]">
+              Browse all listings &rarr;
             </Link>
           </div>
         </div>
       ) : null}
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label htmlFor="itemName" className="block text-sm font-medium text-slate-700">
-            Item Name <span className="text-rose-600">*</span>
-          </label>
-          <input
-            id="itemName"
-            name="itemName"
-            type="text"
-            required
-            maxLength={120}
-            value={form.itemName}
-            onChange={handleChange}
-            placeholder={isLost ? 'e.g., Blue Stainless Steel Water Bottle' : 'e.g., Black Leather Wallet'}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-          />
-        </div>
-
+      <div className="space-y-7">
         <div>
-          <label htmlFor="category" className="block text-sm font-medium text-slate-700">
-            Category <span className="text-rose-600">*</span>
-          </label>
-          <select
-            id="category"
-            name="category"
-            value={form.category}
-            onChange={handleChange}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-          >
-            {ITEM_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[#172B3A]">
+            1. Item Details
+          </h2>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label htmlFor="itemName" className="block text-sm font-semibold text-[#172B3A]">
+                Item Name <span className="text-[#B94B37]">*</span>
+              </label>
+              <input
+                id="itemName"
+                name="itemName"
+                type="text"
+                required
+                maxLength={120}
+                value={form.itemName}
+                onChange={handleChange}
+                placeholder={
+                  isLost ? 'e.g., Brown Leather Wallet' : 'e.g., Blue Insulated Water Bottle'
+                }
+                className="mt-1.5 w-full rounded-xl border border-[#D8D3C6] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm text-[#172B3A] placeholder-[#8A96A3] focus:border-[#159B8A] focus:bg-white focus:ring-2 focus:ring-[#159B8A]/20 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="category" className="block text-sm font-semibold text-[#172B3A]">
+                Category <span className="text-[#B94B37]">*</span>
+              </label>
+              <select
+                id="category"
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                className="mt-1.5 w-full rounded-xl border border-[#D8D3C6] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm text-[#172B3A] focus:border-[#159B8A] focus:bg-white focus:ring-2 focus:ring-[#159B8A]/20 focus:outline-none"
+              >
+                {ITEM_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="date" className="block text-sm font-semibold text-[#172B3A]">
+                Date {isLost ? 'Lost' : 'Found'} <span className="text-[#B94B37]">*</span>
+              </label>
+              <input
+                id="date"
+                name="date"
+                type="date"
+                required
+                value={form.date}
+                onChange={handleChange}
+                className="mt-1.5 w-full rounded-xl border border-[#D8D3C6] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm text-[#172B3A] focus:border-[#159B8A] focus:bg-white focus:ring-2 focus:ring-[#159B8A]/20 focus:outline-none"
+              />
+            </div>
+          </div>
         </div>
 
-        <div>
-          <label htmlFor="date" className="block text-sm font-medium text-slate-700">
-            Date {isLost ? 'Lost' : 'Found'} <span className="text-rose-600">*</span>
-          </label>
-          <input
-            id="date"
-            name="date"
-            type="date"
-            required
-            value={form.date}
-            onChange={handleChange}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-          />
+        <div className="border-t border-[#EFECE3] pt-6">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[#172B3A]">
+            2. Location &amp; Public Description
+          </h2>
+          <div className="mt-3 grid gap-4">
+            <div>
+              <label htmlFor="location" className="block text-sm font-semibold text-[#172B3A]">
+                Campus Location <span className="text-[#B94B37]">*</span>
+              </label>
+              <input
+                id="location"
+                name="location"
+                type="text"
+                list="campus-locations"
+                required
+                maxLength={120}
+                value={form.location}
+                onChange={handleChange}
+                placeholder="Select or type location (e.g., Central Library, 2nd Floor)"
+                className="mt-1.5 w-full rounded-xl border border-[#D8D3C6] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm text-[#172B3A] placeholder-[#8A96A3] focus:border-[#159B8A] focus:bg-white focus:ring-2 focus:ring-[#159B8A]/20 focus:outline-none"
+              />
+              <datalist id="campus-locations">
+                {CAMPUS_LOCATIONS.map((loc) => (
+                  <option key={loc} value={loc} />
+                ))}
+              </datalist>
+            </div>
+
+            <div>
+              <label htmlFor="description" className="block text-sm font-semibold text-[#172B3A]">
+                Public Description <span className="text-[#B94B37]">*</span>
+              </label>
+              <textarea
+                id="description"
+                name="description"
+                rows={3}
+                required
+                maxLength={1000}
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Describe visible traits (color, material, size). Do not include ID numbers or secret marks here."
+                className="mt-1.5 w-full rounded-xl border border-[#D8D3C6] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm text-[#172B3A] placeholder-[#8A96A3] focus:border-[#159B8A] focus:bg-white focus:ring-2 focus:ring-[#159B8A]/20 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="imageUrl" className="block text-sm font-semibold text-[#172B3A]">
+                Photo URL <span className="text-xs font-normal text-[#627482]">(Optional)</span>
+              </label>
+              <input
+                id="imageUrl"
+                name="imageUrl"
+                type="url"
+                value={form.imageUrl}
+                onChange={handleChange}
+                placeholder="https://example.com/item-photo.jpg"
+                className="mt-1.5 w-full rounded-xl border border-[#D8D3C6] bg-[#F8F7F2]/50 px-3.5 py-2.5 text-sm text-[#172B3A] placeholder-[#8A96A3] focus:border-[#159B8A] focus:bg-white focus:ring-2 focus:ring-[#159B8A]/20 focus:outline-none"
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="sm:col-span-2">
-          <label htmlFor="location" className="block text-sm font-medium text-slate-700">
-            Campus Location <span className="text-rose-600">*</span>
+        <div className="rounded-2xl border border-[#159B8A]/30 bg-[#EAF7F5]/70 p-5">
+          <label htmlFor="privateDetails" className="block text-sm font-bold text-[#172B3A]">
+            3. Private Identifying Details{' '}
+            <span className="text-xs font-semibold text-[#0F766E]">(Hidden from public view)</span>
           </label>
-          <input
-            id="location"
-            name="location"
-            type="text"
-            list="campus-locations"
-            required
-            maxLength={120}
-            value={form.location}
-            onChange={handleChange}
-            placeholder="Select or type location (e.g., Central Library, 2nd Floor)"
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-          />
-          <datalist id="campus-locations">
-            {CAMPUS_LOCATIONS.map((loc) => (
-              <option key={loc} value={loc} />
-            ))}
-          </datalist>
-        </div>
-
-        <div className="sm:col-span-2">
-          <label htmlFor="description" className="block text-sm font-medium text-slate-700">
-            Public Description <span className="text-rose-600">*</span>
-          </label>
-          <textarea
-            id="description"
-            name="description"
-            rows={3}
-            required
-            maxLength={1000}
-            value={form.description}
-            onChange={handleChange}
-            placeholder="General appearance visible to everyone (color, brand, size). Avoid sensitive numbers here."
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-          />
-        </div>
-
-        <div className="sm:col-span-2">
-          <label htmlFor="imageUrl" className="block text-sm font-medium text-slate-700">
-            Image URL <span className="text-xs font-normal text-slate-500">(Optional)</span>
-          </label>
-          <input
-            id="imageUrl"
-            name="imageUrl"
-            type="url"
-            value={form.imageUrl}
-            onChange={handleChange}
-            placeholder="https://example.com/item-photo.jpg"
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-          />
-        </div>
-
-        <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 sm:col-span-2">
-          <label htmlFor="privateDetails" className="block text-sm font-semibold text-indigo-950">
-            Private Identifying Details{' '}
-            <span className="text-xs font-normal text-indigo-700">(Hidden from public listings)</span>
-          </label>
-          <p className="mt-1 text-xs text-indigo-800">
-            Stored separately and never shown publicly. Used only as supporting information during
-            ownership claim review.
+          <p className="mt-1 text-xs leading-relaxed text-[#35505E]">
+            Never shown on public listings or search results. Used only inside Finder Claim Review
+            for manual ownership verification.
           </p>
           <textarea
             id="privateDetails"
@@ -247,25 +284,29 @@ export default function ReportItemForm({ type }) {
             onChange={handleChange}
             placeholder={
               isLost
-                ? 'e.g., Roll number, sticker inside cover, last 4 digits of ID, contents inside wallet'
-                : 'e.g., Name on card, unique scratch/engraving, items inside bag'
+                ? 'e.g., Last 4 digits of campus ID, inner pocket card, sticker or engraving'
+                : 'e.g., Name on card inside wallet, unique scratch, key tag number'
             }
-            className="mt-2 w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+            className="mt-2.5 w-full rounded-xl border border-[#159B8A]/35 bg-white px-3.5 py-2.5 text-sm text-[#172B3A] placeholder-[#8A96A3] focus:border-[#159B8A] focus:ring-2 focus:ring-[#159B8A]/20 focus:outline-none"
           />
         </div>
       </div>
 
-      <div className="mt-6 flex items-center justify-end gap-3">
+      <div className="mt-7 flex flex-wrap items-center justify-end gap-3 border-t border-[#EFECE3] pt-5">
         <Link
           to="/browse"
-          className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="rounded-xl border border-[#D8D3C6] bg-white px-4 py-2.5 text-sm font-semibold text-[#445664] transition-colors hover:bg-[#F8F7F2]"
         >
           Cancel
         </Link>
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className={`inline-flex items-center rounded-xl px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-60 ${
+            isLost
+              ? 'bg-[#172B3A] hover:-translate-y-0.5 hover:bg-[#223E53]'
+              : 'bg-[#159B8A] hover:-translate-y-0.5 hover:bg-[#118072]'
+          }`}
         >
           {submitting
             ? 'Submitting...'

@@ -1,24 +1,31 @@
-const STATUS_STYLES = {
-  open: 'bg-sky-50 text-sky-800 border-sky-200',
-  claimed: 'bg-amber-50 text-amber-800 border-amber-200',
-  returned: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-};
-
-const STATUS_LABELS = {
-  open: 'Open',
-  claimed: 'Claimed',
-  returned: 'Returned',
+const STATUS_CONFIG = {
+  open: {
+    label: 'Open',
+    pill: 'bg-[#EEF2F6] text-[#172B3A] border-[#CBD5E1]',
+    dot: 'bg-[#172B3A]',
+  },
+  claimed: {
+    label: 'Claimed',
+    pill: 'bg-amber-50 text-amber-900 border-amber-200',
+    dot: 'bg-amber-500',
+  },
+  returned: {
+    label: 'Returned',
+    pill: 'bg-[#E8F7F5] text-[#0F766E] border-[#159B8A]/35',
+    dot: 'bg-[#159B8A]',
+  },
 };
 
 export default function ItemStatusBadge({ status = 'open' }) {
   const normalized = String(status).toLowerCase();
+  const cfg = STATUS_CONFIG[normalized] || STATUS_CONFIG.open;
+
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-        STATUS_STYLES[normalized] || 'bg-slate-100 text-slate-700 border-slate-200'
-      }`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cfg.pill}`}
     >
-      {STATUS_LABELS[normalized] || 'Open'}
+      <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+      {cfg.label}
     </span>
   );
 }

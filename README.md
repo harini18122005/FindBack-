@@ -122,6 +122,17 @@ cd client
 npm run build
 ```
 
+### 4. Local Mentor Demo Data (Optional)
+
+```bash
+# Seed local sample lost/found items and pending claims (never run in production)
+cd server
+npm run seed:demo
+
+# Remove only the seeded demo records
+npm run seed:demo:clean
+```
+
 ---
 
 ## API Overview
