@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import ItemStatusBadge from './ItemStatusBadge.jsx';
 
 function formatDate(value) {
   if (!value) return 'Unknown date';
@@ -37,9 +38,7 @@ export default function ItemCard({ item }) {
             >
               {isLost ? 'Lost' : 'Found'}
             </span>
-            <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-700">
-              {item.status || 'open'}
-            </span>
+            <ItemStatusBadge status={item.status} />
           </div>
 
           <h3 className="mt-3 text-base font-semibold text-slate-900">

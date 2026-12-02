@@ -281,4 +281,56 @@ router.get('/:id/claims', async (req, res) => {
   }
 });
 
+router.post('/:id/handover', async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ error: 'Invalid item ID.' });
+    }
+
+    const reviewCode = String(
+      req.headers['x-review-code'] || req.body?.reviewCode || ''
+    )
+      .trim()
+      .toUpperCase();
+
+    const item = await Item.findById(id).select('+reviewCode');
+    if (!item) {
+      return res.status(404).json({ error: 'Item not found.' });
+    }
+
+    if (!item.reviewCode || reviewCode !== item.reviewCode) {
+      return res.status(403).json({ error: 'Invalid review code for this item.' });
+    }
+
+    if (item.status === 'returned' || item.finderHandoverConfirmed) {
+      return res.status(400).json({
+        error: 'Handover has already been confirmed and the item is marked as Returned.',
+      });
+    }
+
+    const approvedClaim = await Claim.findOne({
+      itemId: item._id,
+      status: 'Approved',
+    }).lean();
+
+    if (!approvedClaim) {
+      return res.status(400).json({
+        error: 'An approved claim is required before confirming handover.',
+      });
+    }
+
+    const now = new Date();
+    item.finderHandoverConfirmed = true;
+    item.finderHandoverAt = now;
+    item.returnedAt = now;
+    item.status = 'returned';
+    await item.save();
+
+    return res.json({ item: item.toPublicJSON() });
+  } catch {
+    return res.status(500).json({ error: 'Failed to confirm item handover.' });
+  }
+});
+
 export default router;

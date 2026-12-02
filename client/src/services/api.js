@@ -75,3 +75,22 @@ export async function fetchClaimStatus(claimId) {
   const res = await fetch(`${API_URL}/claims/${encodeURIComponent(claimId)}/status`);
   return handleResponse(res);
 }
+
+export async function confirmItemHandover(itemId, reviewCode) {
+  const res = await fetch(`${API_URL}/items/${encodeURIComponent(itemId)}/handover`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-review-code': reviewCode,
+    },
+  });
+  return handleResponse(res);
+}
+
+export async function confirmClaimReceipt(claimId) {
+  const res = await fetch(`${API_URL}/claims/${encodeURIComponent(claimId)}/confirm-receipt`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  return handleResponse(res);
+}

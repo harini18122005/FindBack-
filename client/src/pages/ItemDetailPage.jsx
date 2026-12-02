@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import ItemStatusBadge from '../components/ItemStatusBadge.jsx';
 import {
+  confirmClaimReceipt,
+  confirmItemHandover,
   fetchClaimStatus,
   fetchItemById,
   fetchItemClaims,
@@ -16,6 +19,19 @@ function formatDate(value) {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+  });
+}
+
+function formatDateTime(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 
@@ -86,6 +102,9 @@ export default function ItemDetailPage() {
   const [claims, setClaims] = useState([]);
   const [rejectionReasons, setRejectionReasons] = useState({});
   const [actionLoadingId, setActionLoadingId] = useState('');
+  const [handoverLoading, setHandoverLoading] = useState(false);
+  const [receiptLoading, setReceiptLoading] = useState(false);
+  const [receiptError, setReceiptError] = useState('');
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -213,6 +232,35 @@ export default function ItemDetailPage() {
     }
   };
 
+  const handleConfirmHandover = async () => {
+    setReviewError('');
+    setHandoverLoading(true);
+    try {
+      const data = await confirmItemHandover(id, reviewCode.trim().toUpperCase());
+      setItem(data.item);
+      await loadDetail();
+    } catch (err) {
+      setReviewError(err.message || 'Failed to confirm item handover.');
+    } finally {
+      setHandoverLoading(false);
+    }
+  };
+
+  const handleConfirmReceipt = async () => {
+    if (!myClaim?._id) return;
+    setReceiptError('');
+    setReceiptLoading(true);
+    try {
+      const data = await confirmClaimReceipt(myClaim._id);
+      setItem(data.item);
+      await loadDetail();
+    } catch (err) {
+      setReceiptError(err.message || 'Failed to confirm item receipt.');
+    } finally {
+      setReceiptLoading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
@@ -278,9 +326,7 @@ export default function ItemDetailPage() {
             >
               {isLost ? 'Lost' : 'Found'}
             </span>
-            <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-medium capitalize text-slate-700">
-              Status: {item.status || 'open'}
-            </span>
+            <ItemStatusBadge status={item.status} />
             <span className="inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
               {item.category}
             </span>
@@ -313,6 +359,42 @@ export default function ItemDetailPage() {
               ? 'Private identifying details are stored securely and hidden from public view. They are revealed only inside Finder Claim Review.'
               : 'No private identifying details were attached to this report. Manual verification remains available during handover.'}
           </div>
+
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-slate-900">Return &amp; Handover Tracking</span>
+              <ItemStatusBadge status={item.status} />
+            </div>
+            {item.status === 'returned' ? (
+              <div className="mt-2 space-y-1 text-emerald-900">
+                <p>
+                  Handover confirmed on{' '}
+                  <strong>{formatDateTime(item.returnedAt || item.finderHandoverAt)}</strong>.
+                </p>
+                <p className="text-slate-600">
+                  {item.claimantReceiptConfirmed
+                    ? `Claimant receipt confirmed on ${formatDateTime(item.claimantReceiptAt)}.`
+                    : 'Awaiting optional claimant receipt confirmation.'}
+                </p>
+              </div>
+            ) : item.status === 'claimed' ? (
+              <div className="mt-2 space-y-1 text-slate-600">
+                <p>
+                  A claim has been approved. Pending physical handover confirmation from the finder
+                  to mark this item as Returned.
+                </p>
+                {item.claimantReceiptConfirmed ? (
+                  <p className="text-emerald-800">
+                    Claimant receipt recorded on {formatDateTime(item.claimantReceiptAt)}.
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="mt-2 text-slate-600">
+                Item is currently Open for potential matches and ownership claims.
+              </p>
+            )}
+          </div>
         </div>
       </article>
 
@@ -335,10 +417,31 @@ export default function ItemDetailPage() {
                   Reason: {myClaim.rejectionReason}
                 </p>
               ) : null}
+              {myClaim.status === 'Approved' ? (
+                <div className="mt-3 border-t border-slate-200 pt-3">
+                  {receiptError ? (
+                    <p className="mb-2 text-xs text-rose-700">{receiptError}</p>
+                  ) : null}
+                  {item.claimantReceiptConfirmed ? (
+                    <p className="text-xs font-medium text-emerald-700">
+                      Receipt confirmed on {formatDateTime(item.claimantReceiptAt)}.
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={receiptLoading}
+                      onClick={handleConfirmReceipt}
+                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    >
+                      {receiptLoading ? 'Confirming...' : 'Confirm Item Receipt'}
+                    </button>
+                  )}
+                </div>
+              ) : null}
               <button
                 type="button"
                 onClick={loadMyClaimStatus}
-                className="mt-2 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                className="mt-2 block text-xs font-semibold text-indigo-600 hover:text-indigo-700"
               >
                 Refresh status
               </button>
@@ -473,6 +576,38 @@ export default function ItemDetailPage() {
                   {privateDetails || 'No private details provided for this report.'}
                 </p>
               </div>
+
+              {item.status === 'returned' ? (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900">
+                  <p className="font-semibold">Item Marked as Returned</p>
+                  <p className="mt-1">
+                    Physical handover confirmed on{' '}
+                    {formatDateTime(item.returnedAt || item.finderHandoverAt)}.
+                  </p>
+                </div>
+              ) : claims.some((c) => c.status === 'Approved') ? (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
+                  <p className="font-semibold">Ready for Physical Handover</p>
+                  <p className="mt-1 text-amber-900">
+                    Once you verify the owner in person and hand over the item, confirm handover to
+                    mark it as Returned.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={handoverLoading}
+                    onClick={handleConfirmHandover}
+                    className="mt-3 w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    {handoverLoading
+                      ? 'Confirming Handover...'
+                      : 'Confirm Physical Handover & Mark Returned'}
+                  </button>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                  Approve a claim before confirming physical handover.
+                </div>
+              )}
 
               {claims.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">

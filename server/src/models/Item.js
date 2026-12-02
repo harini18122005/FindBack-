@@ -76,6 +76,26 @@ const itemSchema = new mongoose.Schema(
       enum: ITEM_STATUSES,
       default: 'open',
     },
+    finderHandoverConfirmed: {
+      type: Boolean,
+      default: false,
+    },
+    finderHandoverAt: {
+      type: Date,
+      default: null,
+    },
+    claimantReceiptConfirmed: {
+      type: Boolean,
+      default: false,
+    },
+    claimantReceiptAt: {
+      type: Date,
+      default: null,
+    },
+    returnedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -94,6 +114,11 @@ itemSchema.methods.toPublicJSON = function toPublicJSON() {
     imageUrl: this.imageUrl,
     hasPrivateDetails: this.hasPrivateDetails,
     status: this.status,
+    finderHandoverConfirmed: this.finderHandoverConfirmed,
+    finderHandoverAt: this.finderHandoverAt,
+    claimantReceiptConfirmed: this.claimantReceiptConfirmed,
+    claimantReceiptAt: this.claimantReceiptAt,
+    returnedAt: this.returnedAt,
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,
   };

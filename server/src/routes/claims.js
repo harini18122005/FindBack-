@@ -100,4 +100,43 @@ router.get('/:claimId/status', async (req, res) => {
   }
 });
 
+router.post('/:claimId/confirm-receipt', async (req, res) => {
+  try {
+    const { claimId } = req.params;
+    if (!mongoose.isValidObjectId(claimId)) {
+      return res.status(400).json({ error: 'Invalid claim ID.' });
+    }
+
+    const claim = await Claim.findById(claimId).lean();
+    if (!claim) {
+      return res.status(404).json({ error: 'Claim not found.' });
+    }
+
+    if (claim.status !== 'Approved') {
+      return res.status(400).json({
+        error: 'Only an approved claim can confirm item receipt.',
+      });
+    }
+
+    const item = await Item.findById(claim.itemId);
+    if (!item) {
+      return res.status(404).json({ error: 'Associated item not found.' });
+    }
+
+    if (item.claimantReceiptConfirmed) {
+      return res.status(400).json({
+        error: 'Receipt has already been confirmed for this item.',
+      });
+    }
+
+    item.claimantReceiptConfirmed = true;
+    item.claimantReceiptAt = new Date();
+    await item.save();
+
+    return res.json({ item: item.toPublicJSON() });
+  } catch {
+    return res.status(500).json({ error: 'Failed to confirm item receipt.' });
+  }
+});
+
 export default router;
