@@ -66,6 +66,11 @@ const itemSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    reviewCode: {
+      type: String,
+      select: false,
+      default: '',
+    },
     status: {
       type: String,
       enum: ITEM_STATUSES,

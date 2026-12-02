@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import express from 'express';
 import { connectDB, getDatabaseStatus } from './config/db.js';
+import claimsRouter from './routes/claims.js';
 import itemsRouter from './routes/items.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -29,6 +30,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/items', itemsRouter);
+app.use('/api/claims', claimsRouter);
 
 export async function startServer() {
   await connectDB();

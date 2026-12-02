@@ -38,6 +38,40 @@ export async function createItem(payload) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  const data = await handleResponse(res);
-  return data.item;
+  return handleResponse(res);
+}
+
+export async function submitClaim(itemId, payload) {
+  const res = await fetch(`${API_URL}/items/${encodeURIComponent(itemId)}/claims`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse(res);
+}
+
+export async function fetchItemClaims(itemId, reviewCode) {
+  const res = await fetch(`${API_URL}/items/${encodeURIComponent(itemId)}/claims`, {
+    headers: {
+      'x-review-code': reviewCode,
+    },
+  });
+  return handleResponse(res);
+}
+
+export async function reviewClaim(claimId, { status, rejectionReason = '', reviewCode }) {
+  const res = await fetch(`${API_URL}/claims/${encodeURIComponent(claimId)}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-review-code': reviewCode,
+    },
+    body: JSON.stringify({ status, rejectionReason }),
+  });
+  return handleResponse(res);
+}
+
+export async function fetchClaimStatus(claimId) {
+  const res = await fetch(`${API_URL}/claims/${encodeURIComponent(claimId)}/status`);
+  return handleResponse(res);
 }

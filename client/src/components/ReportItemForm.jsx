@@ -18,7 +18,7 @@ export default function ReportItemForm({ type }) {
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [createdItem, setCreatedItem] = useState(null);
+  const [createdResult, setCreatedResult] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -28,7 +28,7 @@ export default function ReportItemForm({ type }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setCreatedItem(null);
+    setCreatedResult(null);
 
     if (!form.itemName.trim() || !form.location.trim() || !form.description.trim() || !form.date) {
       setError('Please complete all required fields.');
@@ -37,7 +37,7 @@ export default function ReportItemForm({ type }) {
 
     setSubmitting(true);
     try {
-      const item = await createItem({
+      const data = await createItem({
         type,
         itemName: form.itemName.trim(),
         category: form.category,
@@ -47,7 +47,16 @@ export default function ReportItemForm({ type }) {
         imageUrl: form.imageUrl.trim(),
         privateDetails: form.privateDetails.trim(),
       });
-      setCreatedItem(item);
+      if (data.reviewCode && data.item?._id) {
+        try {
+          const saved = JSON.parse(localStorage.getItem('findback_review_codes') || '{}');
+          saved[data.item._id] = data.reviewCode;
+          localStorage.setItem('findback_review_codes', JSON.stringify(saved));
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
+      setCreatedResult(data);
       setForm({
         ...initialForm,
         date: new Date().toISOString().split('T')[0],
@@ -74,25 +83,34 @@ export default function ReportItemForm({ type }) {
         </div>
       ) : null}
 
-      {createdItem ? (
+      {createdResult?.item ? (
         <div
           role="status"
           className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
         >
           <p className="font-semibold">
-            {isLost ? 'Lost' : 'Found'} item &ldquo;{createdItem.itemName}&rdquo; reported
+            {isLost ? 'Lost' : 'Found'} item &ldquo;{createdResult.item.itemName}&rdquo; reported
             successfully.
           </p>
           <p className="mt-1 text-emerald-800">
             Your report is now saved and visible in campus listings (private verification details
             remain hidden).
           </p>
+          {createdResult.reviewCode ? (
+            <p className="mt-2 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs text-emerald-950">
+              Finder Review Code:{' '}
+              <strong className="font-mono text-sm tracking-wider">
+                {createdResult.reviewCode}
+              </strong>{' '}
+              — keep this code to unlock private details and review submitted claims.
+            </p>
+          ) : null}
           <div className="mt-2 flex flex-wrap gap-4">
             <Link
-              to={`/items/${createdItem._id}`}
+              to={`/items/${createdResult.item._id}`}
               className="inline-block font-semibold text-emerald-900 underline hover:text-emerald-700"
             >
-              Check potential matches &rarr;
+              View item &amp; matches &rarr;
             </Link>
             <Link
               to="/browse"
