@@ -2,111 +2,191 @@
 
 ## Project Overview
 
-**FindBack** is a centralized campus lost-and-found recovery platform designed to connect students who lose their belongings with students or campus staff who find them. The platform aims to replace scattered informal channels with a structured, transparent, and easy-to-use recovery workflow.
-
-> **Note:** This repository is currently in the initial documentation and planning phase. No application features have been implemented yet; all features and technologies listed below represent the planned MVP design.
+**FindBack** is a centralized campus lost-and-found recovery platform connecting students who lose belongings with students or campus staff who find them. It replaces scattered group chats and informal enquiries with structured item reporting, keyword/location filtering, potential match suggestions, privacy-preserving ownership claim verification, and handover tracking.
 
 ---
 
 ## Problem Statement
 
-Students frequently lose everyday belongings on campus, including ID cards, wallets, water bottles, books, and electronic accessories. Currently, recovery relies heavily on WhatsApp groups, word of mouth, and manual enquiries across campus offices. These methods are scattered, inconsistent, and time-consuming. Furthermore, there is no centralized and reliable process to connect item owners with finders or systematically review ownership claims.
+Students frequently lose everyday belongings on campus—including ID cards, wallets, water bottles, books, keys, and electronic accessories. Traditional recovery through WhatsApp groups, word of mouth, and manual enquiries is fragmented and time-consuming, with no structured way to verify ownership claims or track item returns.
 
 ---
 
-## Proposed Solution
+## Implemented MVP Features
 
-FindBack is planned as a dedicated web platform where campus members can:
+All core MVP features below are implemented and connected to MongoDB:
 
-- Report lost or found items with structured details.
-- Browse and filter active listings across campus locations and categories.
-- Discover potential matches between lost and found reports.
-- Submit and review ownership claims in a privacy-conscious manner.
-- Track the recovery and handover status until the item is returned to its rightful owner.
-
----
-
-## Key Features – Planned MVP
-
-All features listed below are **Planned MVP Features** (not yet implemented):
-
-- **Report Lost Items:** Allow users to submit structured details about misplaced belongings, including category, approximate location, and date/time.
-- **Report Found Items:** Enable finders to log items discovered on campus so owners can locate them easily.
-- **Browse and Search Listings:** Provide a unified feed with keyword search across reported lost and found items.
-- **Category and Location Filters:** Let users narrow down listings by item type (e.g., ID cards, electronics, books) and campus zones.
-- **Potential Item Matching:** Surface likely matches between lost and found reports based on shared attributes.
-- **Ownership Claim Submission:** Allow owners to submit a claim with supporting proof or identifying details.
-- **Finder Review of Claims:** Give finders a clear view to inspect submitted claims and coordinate verification.
-- **Return and Handover Status Tracking:** Track item progress from reported to claimed, handed over, and returned.
+- **Responsive Homepage & Navigation:** Mobile-friendly navigation bar, quick-action entry points, recent campus listings feed, workflow overview, and live API/database status indicator.
+- **Report Lost & Found Items:** Validated forms for reporting lost or found belongings with item name, category, campus location, date, public description, optional image URL, and separate private identifying details.
+- **MongoDB Persistence:** Lost/found reports, ownership claims, and handover timestamps are persisted in MongoDB via Mongoose schemas (`Item` and `Claim`).
+- **Browse, Search & Filter Listings:** Keyword search across item names and descriptions, combined with type (`All` / `Lost` / `Found`), category, and campus location filters plus a one-click clear-filters action.
+- **Potential Item Matching:** Rule-based matching between opposite-type (`lost` ↔ `found`) open reports using shared category, keyword overlap, and campus location similarity, shown with match scores and reasons on the item detail page.
+- **Ownership Claim Submission:** Users can submit ownership claims with their name, contact information, and ownership explanation. Claims always start as `Pending` and are never automatically rejected on detail mismatches.
+- **Manual Finder Claim Review:** Item reporters receive a unique **Finder Review Code** upon submission to unlock private item details and manually inspect claims, view claimant contact info, and mark claims as `Approved` or `Rejected` (with an optional rejection reason).
+- **Return & Handover Tracking:** Clear item status badges (`Open`, `Claimed`, `Returned`). After a claim is approved, the finder confirms physical handover using their review code to record the handover timestamp and mark the item as `Returned`; claimants can also confirm receipt of an approved item.
 
 ---
 
 ## Privacy and Verification
 
-Protecting user privacy and ensuring fair ownership verification are core design principles of FindBack:
-
-- **No Public Exposure of Private Details:** Private identifying details (such as specific ID numbers, serial numbers, or personal marks) will not be displayed publicly on item listings.
-- **Supporting Verification Information:** Private details may be used internally as supporting information during potential matching and claim review.
-- **Human-Centered Review:** A mismatch in automated or initial details must not automatically reject a claim; manual review by the finder and physical verification during handover will always remain possible.
+- **No Public Exposure of Private Details:** Private identifying details, finder review codes, and claimant contact information are excluded from public listings, search results, and public item detail responses.
+- **Scoped Claim Review Access:** Private identifying details and claimant contact fields are returned only to the finder when unlocked with the item's review code.
+- **Manual Verification:** Mismatches never auto-reject claims; finders review claims manually and verify ownership physically during handover.
 
 ---
 
-## Target Users
+## Technology Stack
 
-- **College Students**
-- **Faculty Members**
-- **Campus Staff**
-
----
-
-## Technology Stack – Planned
-
-- **Frontend:** React.js, Vite
-- **Styling:** Tailwind CSS
+- **Frontend:** React 19, Vite, React Router, Tailwind CSS v4
 - **Backend:** Node.js, Express.js
-- **Database:** MongoDB
+- **Database:** MongoDB with Mongoose ODM
+- **Deployment Config:** Netlify (`netlify.toml`, `client/public/_redirects`), Render (`render.yaml`)
 - **Version Control:** Git and GitHub
 
 ---
 
-## User Workflow
-
-The planned end-to-end recovery flow follows these steps:
+## Project Structure
 
 ```text
-Report Lost/Found → Browse Listings → Find Potential Match → Submit Claim → Finder Reviews Claim → Confirm Handover → Mark as Returned
+FindBack/
+├── client/                  # React + Vite + Tailwind CSS frontend
+│   ├── public/_redirects    # Netlify SPA fallback rule
+│   ├── src/
+│   │   ├── components/      # Navbar, Footer, ItemCard, ItemStatusBadge, ReportItemForm
+│   │   ├── constants/       # Shared categories and campus locations
+│   │   ├── pages/           # HomePage, BrowsePage, ReportPage, ItemDetailPage
+│   │   └── services/        # API client wrapper
+│   └── .env.example
+├── server/                  # Node.js + Express + MongoDB backend
+│   ├── src/
+│   │   ├── config/          # MongoDB connection helper
+│   │   ├── models/          # Mongoose Item and Claim models
+│   │   ├── routes/          # /api/items and /api/claims endpoints
+│   │   └── utils/           # Potential matching rules
+│   ├── tests/               # Node built-in end-to-end API tests
+│   └── .env.example
+├── netlify.toml             # Netlify build and SPA redirect configuration
+└── render.yaml              # Render web service configuration
 ```
 
-1. **Report Lost/Found:** A student or staff member logs a lost or found item on the platform.
-2. **Browse Listings:** Users search and filter existing reports by category and campus location.
-3. **Find Potential Match:** Potential matches are identified between lost and found entries.
-4. **Submit Claim:** The owner submits an ownership claim with supporting verification details.
-5. **Finder Reviews Claim:** The finder reviews the claim details and coordinates verification.
-6. **Confirm Handover:** Both parties complete physical verification and confirm the handover.
-7. **Mark as Returned:** The listing status is updated to returned, closing the recovery cycle.
+---
+
+## Local Setup & Environment Variables
+
+### Prerequisites
+
+- Node.js `v18+` (tested with `v22.18.0`)
+- Running MongoDB instance (local MongoDB or MongoDB Atlas)
+
+### 1. Configure Environment Variables
+
+**Backend (`server/.env`):** Copy `server/.env.example` to `server/.env`:
+
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/findback
+CLIENT_URL=http://localhost:5173
+```
+
+**Frontend (`client/.env`):** Copy `client/.env.example` to `client/.env` (optional for local defaults):
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+### 2. Install & Run
+
+```bash
+# Start backend
+cd server
+npm install
+npm run dev
+
+# Start frontend (in a second terminal)
+cd client
+npm install
+npm run dev
+```
+
+Frontend runs at `http://localhost:5173` and backend runs at `http://localhost:5000`.
+
+### 3. Run Tests & Production Build
+
+```bash
+# Backend end-to-end API tests (requires running MongoDB)
+cd server
+npm test
+
+# Frontend production build
+cd client
+npm run build
+```
 
 ---
 
-## Expected Impact
+## API Overview
 
-- **Faster Recovery:** Significantly reduce the time and effort needed to locate lost belongings on campus.
-- **Better Campus Coordination:** Provide a single trusted space for students, faculty, and staff instead of fragmented group chats.
-- **Structured & Reliable Process:** Establish a clear, privacy-aware workflow for verifying ownership and tracking item returns.
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Service and MongoDB connection status |
+| `GET` | `/api/items` | List/search/filter public items (`type`, `category`, `location`, `search`) |
+| `POST` | `/api/items` | Create lost/found report (returns public item + one-time `reviewCode`) |
+| `GET` | `/api/items/:id` | Public item details, claim summary counts, and potential matches |
+| `POST` | `/api/items/:id/claims` | Submit an ownership claim (`Pending`) |
+| `GET` | `/api/items/:id/claims` | Finder claim review + private details (requires `x-review-code`) |
+| `POST` | `/api/items/:id/handover` | Confirm physical handover and mark item `Returned` (requires `x-review-code`) |
+| `PATCH` | `/api/claims/:claimId` | Approve or reject a claim (requires `x-review-code`) |
+| `GET` | `/api/claims/:claimId/status` | Public status check (`Pending`, `Approved`, `Rejected`) |
+| `POST` | `/api/claims/:claimId/confirm-receipt` | Claimant receipt confirmation for an approved claim |
 
 ---
 
-## Project Status
+## Deployment Guide (Render + Netlify + MongoDB Atlas)
 
-**Current Stage:** Initial documentation and project setup.  
-Application development is yet to begin.
+> **Important:** A publicly deployed backend on Render **cannot** connect to `mongodb://127.0.0.1:27017`. You must configure a **MongoDB Atlas** cluster before deploying.
+
+### Step 1: Configure MongoDB Atlas
+
+1. Create a free cluster in [MongoDB Atlas](https://www.mongodb.com/atlas).
+2. Create a database user with read/write permissions.
+3. In **Network Access**, allow access from Render (`0.0.0.0/0` for dynamic Render IPs, or Render's outbound IPs).
+4. Copy the SRV connection string:
+   `mongodb+srv://<username>:<password>@<cluster-url>/findback?retryWrites=true&w=majority`
+
+### Step 2: Deploy Backend on Render
+
+1. Push your repository to GitHub.
+2. In [Render](https://render.com), create a **New Web Service** (or Blueprint using `render.yaml`) connected to this repository:
+   - **Root Directory:** `server`
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/api/health`
+3. Set Environment Variables in Render:
+   - `NODE_ENV=production`
+   - `MONGODB_URI=<your MongoDB Atlas connection string>`
+   - `CLIENT_URL=<your Netlify site URL, e.g. https://your-app.netlify.app>`
+4. Deploy and verify `https://<your-render-service>.onrender.com/api/health` returns `"database": "connected"`.
+
+### Step 3: Deploy Frontend on Netlify
+
+1. In [Netlify](https://netlify.com), import the GitHub repository (`netlify.toml` and `client/public/_redirects` are already configured):
+   - **Base directory:** `client`
+   - **Build command:** `npm run build`
+   - **Publish directory:** `dist`
+2. Add Environment Variable in Netlify:
+   - `VITE_API_URL=https://<your-render-service>.onrender.com/api`
+3. Deploy and confirm `CLIENT_URL` on Render matches your live Netlify origin.
 
 ---
 
 ## Future Enhancements
 
-- **Optional Notifications:** Alerts when potential item matches or claim updates occur.
-- **Improved Matching:** Smarter matching logic to surface relevant lost-and-found pairs more accurately.
-- **Admin Dashboard:** Administrative tools for campus coordinators to oversee listings, resolve disputes, and monitor recovery metrics.
+The following capabilities are planned beyond the current MVP:
+
+- Campus user authentication / SSO instead of per-item review codes
+- Real-time notifications when potential matches or claim decisions occur
+- Direct image file uploads to cloud object storage
+- Campus administrator dashboard for moderation and recovery analytics
 
 ---
 
